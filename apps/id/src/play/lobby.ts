@@ -7,11 +7,16 @@ const LIFETIME_MS = 24 * 60 * 60 * 1000;
 type Input = Pick<LobbyState, 'name' | 'game'> & { open?: boolean };
 
 /** An error class does not survive RPC, so refusals come back as values for the Worker to throw. */
-export type Outcome<T> = { ok: true; value: T } | { ok: false; status: 400 | 403 | 404; message: string };
+export type Outcome<T> = { ok: true; value: T } | { ok: false; status: 400 | 403 | 404; message: string; code: string };
 
 const ok = <T>(value: T): Outcome<T> => ({ ok: true, value });
-const fail = (status: 400 | 403 | 404, message: string): Outcome<never> => ({ ok: false, status, message });
-const missing = fail(404, 'No such lobby');
+const fail = (status: 400 | 403 | 404, message: string, code: string): Outcome<never> => ({
+  ok: false,
+  status,
+  message,
+  code,
+});
+const missing = fail(404, 'No such lobby', 'LOBBY_UNKNOWN');
 
 /** One per lobby: who is in it, who was asked, and the WebRTC signalling between them. */
 export class Lobby extends DurableObject<Env> {
@@ -41,7 +46,7 @@ export class Lobby extends DurableObject<Env> {
   async invite(by: string, userId: string): Promise<Outcome<LobbyState>> {
     const lobby = await this.state();
     if (!lobby?.members.includes(by)) return missing;
-    if (lobby.host !== by) return fail(403, 'Only the host invites');
+    if (lobby.host !== by) return fail(403, 'Only the host invites', 'LOBBY_HOST_ONLY');
     if (lobby.members.includes(userId)) return ok(lobby);
     if (!lobby.invited.includes(userId)) lobby.invited.push(userId);
     const kicked = (await this.kicked()).filter(id => id !== userId);
@@ -53,8 +58,8 @@ export class Lobby extends DurableObject<Env> {
   async kick(by: string, userId: string): Promise<Outcome<LobbyState>> {
     const lobby = await this.state();
     if (!lobby?.members.includes(by)) return missing;
-    if (lobby.host !== by) return fail(403, 'Only the host sends players out');
-    if (userId === by) return fail(400, 'The host closes the lobby instead');
+    if (lobby.host !== by) return fail(403, 'Only the host sends players out', 'LOBBY_HOST_ONLY');
+    if (userId === by) return fail(400, 'The host closes the lobby instead', 'LOBBY_KICK_HOST');
     const was = lobby.members.includes(userId) || lobby.invited.includes(userId);
     lobby.members = lobby.members.filter(id => id !== userId);
     lobby.invited = lobby.invited.filter(id => id !== userId);
@@ -79,7 +84,7 @@ export class Lobby extends DurableObject<Env> {
     if (lobby.members.includes(userId)) return ok(lobby);
     const walkIn = lobby.open && friend && !(await this.kicked()).includes(userId);
     if (!lobby.invited.includes(userId) && !walkIn) return missing;
-    if (lobby.members.length >= size) return fail(400, 'The lobby is full');
+    if (lobby.members.length >= size) return fail(400, 'The lobby is full', 'LOBBY_FULL');
     lobby.invited = lobby.invited.filter(id => id !== userId);
     lobby.members.push(userId);
     await this.ctx.storage.put('lobby', lobby);
@@ -102,7 +107,7 @@ export class Lobby extends DurableObject<Env> {
   async setOpen(by: string, open: boolean): Promise<Outcome<LobbyState>> {
     const lobby = await this.state();
     if (!lobby?.members.includes(by)) return missing;
-    if (lobby.host !== by) return fail(403, 'Only the host opens the lobby');
+    if (lobby.host !== by) return fail(403, 'Only the host opens the lobby', 'LOBBY_HOST_ONLY');
     lobby.open = open;
     await this.ctx.storage.put('lobby', lobby);
     await this.notify(lobby.members, { type: 'lobby', lobby });
@@ -112,7 +117,7 @@ export class Lobby extends DurableObject<Env> {
   async close(by: string): Promise<Outcome<null>> {
     const lobby = await this.state();
     if (!lobby) return ok(null);
-    if (lobby.host !== by) return fail(403, 'Only the host closes the lobby');
+    if (lobby.host !== by) return fail(403, 'Only the host closes the lobby', 'LOBBY_HOST_ONLY');
     await this.shutdown(lobby);
     return ok(null);
   }

@@ -185,5 +185,6 @@ function unwrap<T>(outcome: Outcome<T>): T {
     outcome.status,
     outcome.status === 403 ? 'Forbidden' : outcome.status === 404 ? 'Not Found' : 'Bad Request',
     outcome.message,
+    outcome.code,
   );
 }
