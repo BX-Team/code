@@ -22,6 +22,7 @@ import {
   Server,
   ShieldCheck,
   Snowflake,
+  SquareTerminal,
   Timer,
   Workflow,
   Zap,
@@ -287,8 +288,8 @@ export const PROJECTS: Project[] = [
         href: '/docs/riven/cli/installing',
       },
       {
-        icon: FileCode2,
-        id: 'developer-mode',
+        icon: SquareTerminal,
+        id: 'pack-authoring',
         href: '/docs/riven/getting-started/first-pack',
       },
       {

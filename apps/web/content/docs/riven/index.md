@@ -8,7 +8,7 @@ description: What Riven is, what it does and who it is for.
 
 Riven is a native Minecraft launcher and modpack toolkit written in pure Rust. One binary, `riven`, is both: started without arguments it opens the launcher, started with a subcommand it works in the terminal.
 
-Packs are described by a single `riven.json` with pinned versions and hashes. You never edit it by hand — the launcher's developer mode and the CLI do it for you, and both call the same code.
+Packs are described by a single `riven.json` with pinned versions and hashes. You never edit it by hand — the CLI does it for you.
 
 ## Key Features
 
@@ -24,7 +24,7 @@ Packs are described by a single `riven.json` with pinned versions and hashes. Yo
 ## Who is Riven for?
 
 - **Players** install a pack from a link or a file and get its updates on every launch.
-- **Pack authors** build packs in the launcher's developer mode or with the CLI, keep `riven.json` in git and publish releases without a server.
+- **Pack authors** build packs with the CLI, try them in the launcher with `riven test`, keep `riven.json` in git and publish releases without a server.
 - **Server owners** install and update the same pack headless, or declare it in Nix.
 
 ::callout{type="idea"}

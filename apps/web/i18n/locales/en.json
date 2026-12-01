@@ -164,9 +164,9 @@
           "title": "Packs from a link",
           "body": "Modrinth modpacks, .mrpack, Prism exports and Riven packs; a pack updates itself before every launch."
         },
-        "developer-mode": {
-          "title": "Developer mode",
-          "body": "Content table, dependency tree, config editor, releases, git and a test instance in one window."
+        "pack-authoring": {
+          "title": "Packs from the terminal",
+          "body": "Add content with its dependencies, check it, try it in the launcher with riven test, then build, sign and deploy releases."
         },
         "signed-fast-updates": {
           "title": "Signed, fast updates",
