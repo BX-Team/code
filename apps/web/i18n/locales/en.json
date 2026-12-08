@@ -430,10 +430,6 @@
       "leadership": {
         "title": "Leadership Team",
         "description": "The main team that leads the projects and makes strategic decisions."
-      },
-      "others": {
-        "title": "Other members",
-        "description": "The team responsible for the moderation and management of the projects."
       }
     },
     "roles": {

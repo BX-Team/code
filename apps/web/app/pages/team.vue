@@ -20,13 +20,6 @@ const sections: TeamSection[] = [
     members: [
       { name: 'NONPLAYT', github: 'NONPLAYT', role: 'founder' },
       { name: 'wiyba', github: 'wiyba', role: 'developerDesigner' },
-      { name: 'Thoutpinqq', github: 'VladKekes', role: 'coFounder' },
-    ],
-  },
-  {
-    id: 'others',
-    members: [
-      { name: 'ROUMAY', role: 'discordModerator' },
       { name: 'p4ts4k', github: 'P4TS4KK', role: 'processManager' },
     ],
   },
