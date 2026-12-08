@@ -74,10 +74,6 @@ export const PROJECTS: Project[] = [
     key: 'nyx',
     name: 'Nyx',
     repo: 'BX-Team/Nyx',
-    discord: '1515539407862632640',
-    release: {
-      files: [{ kind: 'cargo-manifest' }, { kind: 'cargo-lock' }],
-    },
   },
   {
     key: 'vanilla-reimagined',
