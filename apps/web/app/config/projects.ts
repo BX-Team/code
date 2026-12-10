@@ -174,6 +174,7 @@ export const PROJECTS: Project[] = [
   {
     ...site('quark'),
     home: 'tile',
+    logo: '/projects/quark/logo.png',
     channels: [{ label: 'Gradle Plugin Portal', href: 'https://plugins.gradle.org/plugin/org.bxteam.quark' }],
     features: [
       {

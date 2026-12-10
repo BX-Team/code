@@ -5,28 +5,9 @@ export interface MarkLayer {
 }
 
 const deep = (token: string, amount: number) => `color-mix(in srgb, ${token} ${amount}%, #000)`;
-const light = (token: string, amount: number) => `color-mix(in srgb, ${token} ${amount}%, #fff)`;
 
 /** The projects' `.github/branding/` logos, each colour swapped for the site token playing the same part. */
 export const MARKS: Record<string, MarkLayer[]> = {
-  // Three particles, each with a highlight.
-  quark: [
-    {
-      fill: 'var(--accent)',
-      d: 'M6 1h3v1h-3zM5 2h1v1h-1zM7 2h3v1h-3zM4 3h1v1h-1zM6 3h5v1h-5zM4 4h7v1h-7zM4 5h7v1h-7zM5 6h5v1h-5zM6 7h3v1h-3z',
-    },
-    { fill: light('var(--accent)', 55), d: 'M6 2h1v1h-1zM5 3h1v1h-1z' },
-    {
-      fill: 'var(--accent-2)',
-      d: 'M2 8h3v1h-3zM1 9h1v1h-1zM3 9h3v1h-3zM0 10h1v1h-1zM2 10h5v1h-5zM0 11h7v1h-7zM0 12h7v1h-7zM1 13h5v1h-5zM2 14h3v1h-3z',
-    },
-    { fill: light('var(--accent-2)', 55), d: 'M2 9h1v1h-1zM1 10h1v1h-1z' },
-    {
-      fill: 'var(--exp)',
-      d: 'M11 8h3v1h-3zM10 9h1v1h-1zM12 9h3v1h-3zM9 10h1v1h-1zM11 10h5v1h-5zM9 11h7v1h-7zM9 12h7v1h-7zM10 13h5v1h-5zM11 14h3v1h-3z',
-    },
-    { fill: light('var(--exp)', 55), d: 'M11 9h1v1h-1zM10 10h1v1h-1z' },
-  ],
   // A calendar page with a tick.
   ndailyrewards: [
     {
