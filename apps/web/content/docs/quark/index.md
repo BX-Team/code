@@ -12,7 +12,7 @@ Every module is optional: a plugin ships only the modules it uses, and Quark is 
 
 ## Key Features
 
-- **Runtime dependencies** - Dependencies declared with `quark(...)` are downloaded, resolved transitively and loaded when the plugin starts, so the jar stays small
+- **Runtime dependencies** - Dependencies declared with `quark(...)` are downloaded, resolved transitively and loaded when the plugin starts, so the jar stays small. Server-side Fabric mods get the same loader
 - **Relocation** - Quark and your libraries are moved into the plugin's package, in the shaded jar and at runtime. `relocate = true` on a dependency keeps the plugin on its own version even when the server ships another one
 - **Configs** - Plain classes with `@Comment`, `@Header` and versioned migrations, saved as YAML in field order, with validation through `@Min`, `@Max`, `@Pattern` and friends
 - **Bukkit serializers** - ItemStack, Location, Sound and Adventure components in configs out of the box
@@ -29,6 +29,7 @@ Quark is split into small artifacts under the `org.bxteam.quark` group. The Grad
 | `quark-common` | `SemanticVersion` and the `QuarkLogger` contract. Comes with every other module |
 | `quark-platform-api` | `Platform`, `Scheduler` and `PlatformVersion`. Comes with every adapter |
 | `quark-paper`, `quark-bukkit`, `quark-velocity`, `quark-bungee` | Platform adapters, one per server |
+| `quark-fabric` | The dependency loader for server-side Fabric mods |
 | `quark-dependency` | `LibraryManager`: resolves, downloads, relocates and loads Maven dependencies |
 | `quark-config` | `QuarkConfig`, serializers, migrations and the validation hook |
 | `quark-config-yaml` | The YAML format for configs |
