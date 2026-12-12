@@ -43,6 +43,28 @@ export const PROJECTS: Project[] = [
     repo: 'BX-Team/Quark',
     docs: true,
     discord: '1408940144014393364',
+    release: {
+      files: [
+        {
+          kind: 'replace',
+          path: 'gradle.properties',
+          replacements: [{ pattern: /^version=.*$/m, with: 'version={version}' }],
+        },
+        {
+          kind: 'replace',
+          path: 'README.md',
+          replacements: [
+            {
+              pattern: /id\("org\.bxteam\.quark"\) version "[^"]*"/,
+              with: 'id("org.bxteam.quark") version "{version}"',
+            },
+            { pattern: /quark-bom:[^"]*"/, with: 'quark-bom:{version}"' },
+            { pattern: /(?<=<artifactId>quark-bom<\/artifactId>\s*<version>)[^<]*/, with: '{version}' },
+          ],
+          stableOnly: true,
+        },
+      ],
+    },
   },
   {
     key: 'ndailyrewards',
