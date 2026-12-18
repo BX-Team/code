@@ -2,14 +2,13 @@ name: Check
 
 on:
   pull_request:
-  push:
-    branches: [ master ]
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: check-${{ github.ref }}
+  group: check-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 jobs:

@@ -13,8 +13,15 @@ env:
   CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
 jobs:
+  check:
+    name: Check
+    uses: ./.github/workflows/check.yml
+
   changes:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     outputs:
       api: ${{ steps.filter.outputs.api }}
       bot: ${{ steps.filter.outputs.bot }}
@@ -25,9 +32,17 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Last deployed commit
+        id: deployed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh run list --workflow deploy.yml --branch master --status success --limit 1 --json headSha --jq '.[0].headSha // ""')
+          echo "sha=${sha:-${{ github.event.before }}}" >> "$GITHUB_OUTPUT"
       - uses: dorny/paths-filter@v4
         id: filter
         with:
+          base: ${{ steps.deployed.outputs.sha }}
           filters: |
             shared: &shared
               - bun.lock
@@ -53,7 +68,7 @@ jobs:
 
   worker:
     name: ${{ matrix.app }}
-    needs: changes
+    needs: [ check, changes ]
     strategy:
       fail-fast: false
       matrix:
@@ -86,8 +101,8 @@ jobs:
         run: bunx wrangler deploy
 
   id:
-    needs: [ changes, worker ]
-    if: ${{ !cancelled() && needs.worker.result != 'failure' && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.id == 'true') }}
+    needs: [ check, changes, worker ]
+    if: ${{ !cancelled() && needs.check.result == 'success' && needs.worker.result != 'failure' && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.id == 'true') }}
     runs-on: ubuntu-latest
     concurrency: deploy-id
     steps:
@@ -104,7 +119,7 @@ jobs:
         run: bunx wrangler deploy
 
   web:
-    needs: changes
+    needs: [ check, changes ]
     if: ${{ github.event_name == 'workflow_dispatch' || needs.changes.outputs.web == 'true' }}
     runs-on: ubuntu-latest
     concurrency: deploy-web
