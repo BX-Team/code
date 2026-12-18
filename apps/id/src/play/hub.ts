@@ -183,14 +183,21 @@ function safeJson(raw: string): unknown {
 
 /** Drops this BX ID's friends and requests, telling each of them, and resets its presence. */
 export async function forgetPlay(env: Env, userId: string) {
-  const { accepted, incoming, outgoing } = await friendships(db(env), userId);
+  const others = await everyoneKnown(env, userId);
   await db(env)
     .deleteFrom('friendship')
     .where(eb => eb.or([eb('userId', '=', userId), eb('friendId', '=', userId)]))
     .execute();
-  const event: ServerEvent = { type: 'friend_removed', userId };
-  await Promise.allSettled(
-    [...accepted, ...incoming, ...outgoing].map(id => env.HUB.get(env.HUB.idFromName(id)).deliver(event)),
-  );
+  await tellRemoved(env, userId, others);
   await env.HUB.get(env.HUB.idFromName(userId)).reset();
+}
+
+export async function everyoneKnown(env: Env, userId: string): Promise<string[]> {
+  const { accepted, incoming, outgoing } = await friendships(db(env), userId);
+  return [...accepted, ...incoming, ...outgoing];
+}
+
+export async function tellRemoved(env: Env, userId: string, others: string[]) {
+  const event: ServerEvent = { type: 'friend_removed', userId };
+  await Promise.allSettled(others.map(id => env.HUB.get(env.HUB.idFromName(id)).deliver(event)));
 }

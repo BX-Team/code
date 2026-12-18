@@ -12,6 +12,7 @@ import { db } from './db';
 import { type Happened, origin, record, rememberApp, rememberDeviceRequest } from './events';
 import { freshFriendCode } from './friend-code';
 import { sendCode } from './mail';
+import { everyoneKnown, tellRemoved } from './play/hub';
 import { freshUsername } from './username';
 
 export const BASE_PATH = '/v1/auth';
@@ -43,6 +44,7 @@ function pictureSource(image: string | null | undefined): string | null {
 export function createAuth(env: Env, ctx: ExecutionContext, request?: Request) {
   let signedUp = false;
   let profileChanges: Happened[] = [];
+  let known: string[] = [];
   const from = (hook: HookContext) => origin(hook?.headers ?? hook?.request?.headers, request?.cf);
 
   return betterAuth({
@@ -79,8 +81,17 @@ export function createAuth(env: Env, ctx: ExecutionContext, request?: Request) {
       },
       deleteUser: {
         enabled: true,
+        beforeDelete: async user => {
+          // The friendships go with the user's row, so who to tell is read first.
+          known = await everyoneKnown(env, user.id);
+        },
         afterDelete: async user => {
-          ctx.waitUntil(Promise.all(products(env).map(product => product.forget(user.id))));
+          ctx.waitUntil(
+            Promise.all([
+              tellRemoved(env, user.id, known),
+              ...products(env).map(product => product.forget(user.id)),
+            ]),
+          );
         },
       },
     },
