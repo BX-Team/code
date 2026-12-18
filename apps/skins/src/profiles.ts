@@ -5,7 +5,7 @@ import {
   NickSchema,
   type Profile,
   SelectSkinSchema,
-  type Skin,
+  SkinHashSchema,
   type SkinModel,
   SkinModelSchema,
 } from '@bx-team/types/schema/skins';
@@ -17,14 +17,13 @@ import { maxBody, place, valid } from '@bx-team/worker/http';
 import type { Selectable } from 'kysely';
 import { z } from 'zod';
 import { app, type Ctx, db, signedIn } from './app';
+import { key, library, PATH, skin } from './library';
 import { offlineUuid } from './offline';
 import { isSkinSize, pngSize } from './png';
 import type { ProfileTable } from './tables';
 
-const PATH = '/v1/skins';
 /** A 64×64 skin is a few KiB; this leaves room for any PNG encoder. */
 const MAX_BYTES = 32 * 1024;
-const RECENT = 12;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 type Row = Selectable<ProfileTable>;
@@ -46,10 +45,37 @@ app.get(`${PATH}/textures/:userId/:model/:file`, async c => {
   });
 });
 
-app.use(`${PATH}/me`, signedIn);
+app.use(`${PATH}/me/*`, signedIn);
 app.use(`${PATH}/profiles/*`, signedIn);
 
-app.get(`${PATH}/me`, async c => c.json({ recent: await recent(c.env, c.get('userId')) } satisfies MySkins));
+app.get(`${PATH}/me`, async c => {
+  const [recent, max] = await Promise.all([library(c.env, c.get('userId')), limit(c.env.FLAGS, 'skins-per-account')]);
+  return c.json({ recent, limit: max } satisfies MySkins);
+});
+
+app.delete(`${PATH}/me/:hash`, async c => {
+  const userId = c.get('userId');
+  const hash = SkinHashSchema.safeParse(c.req.param('hash')).data;
+  if (!hash) throw notFound('No such skin', 'SKIN_UNKNOWN');
+  const worn = await db(c.env)
+    .selectFrom('profile')
+    .select('name')
+    .where('userId', '=', userId)
+    .where('hash', '=', hash)
+    .where('heldUntil', 'is', null)
+    .executeTakeFirst();
+  if (worn) throw conflict(`${worn.name} wears this skin`, 'SKIN_WORN', { name: worn.name });
+  // A released nick would come back with a skin that is gone.
+  await db(c.env)
+    .updateTable('profile')
+    .set({ model: null, hash: null })
+    .where('userId', '=', userId)
+    .where('hash', '=', hash)
+    .where('heldUntil', 'is not', null)
+    .execute();
+  await c.env.TEXTURES.delete(SkinModelSchema.options.map(model => key(userId, model, hash)));
+  return c.body(null, 204);
+});
 
 app.get(`${PATH}/profiles`, async c => c.json(await mine(c.env, c.get('userId'))));
 
@@ -135,6 +161,9 @@ app.put(
         height: size.height,
       });
     const hash = await sha256Hex(bytes.buffer);
+    const [kept, max] = await Promise.all([library(c.env, userId), limit(c.env.FLAGS, 'skins-per-account')]);
+    if (kept.length >= max && !kept.some(skin => skin.hash === hash))
+      throw badRequest(`A BX ID keeps at most ${max} skins; delete one first`, 'SKIN_LIMIT', { max });
     await c.env.TEXTURES.put(key(userId, model, hash), bytes, { httpMetadata: { contentType: 'image/png' } });
     return c.json(await wear(c, row, model, hash));
   },
@@ -167,18 +196,6 @@ app.delete(`${PATH}/profiles/:name/skin`, async c => {
 
 function taken(name: string) {
   return conflict(`${name} belongs to another BX ID`, 'NICK_TAKEN', { name });
-}
-
-function key(userId: string, model: SkinModel, hash: string) {
-  return `${userId}/${model}/${hash}.png`;
-}
-
-export function textureUrl(env: Env, userId: string, model: SkinModel, hash: string): string {
-  return `${env.BASE_URL}${PATH}/textures/${key(userId, model, hash)}`;
-}
-
-function skin(env: Env, userId: string, model: SkinModel, hash: string): Skin {
-  return { model, hash, url: textureUrl(env, userId, model, hash) };
 }
 
 function profile(env: Env, row: Row): Profile {
@@ -252,21 +269,4 @@ async function mojangHas(env: Env, name: string): Promise<boolean> {
   if (response?.status === 200) return true;
   if (response?.status === 204 || response?.status === 404) return false;
   throw unavailable('Cannot check the name with Mojang right now; try again later', 'MOJANG_UNAVAILABLE');
-}
-
-/** Skins this BX ID uploaded, newest first, one entry per image. */
-async function recent(env: Env, userId: string): Promise<Skin[]> {
-  const listed = await env.TEXTURES.list({ prefix: `${userId}/`, limit: 100 });
-  const seen = new Set<string>();
-  return listed.objects
-    .sort((a, b) => b.uploaded.getTime() - a.uploaded.getTime())
-    .flatMap(object => {
-      const [, model, file] = object.key.split('/');
-      const hash = file?.replace(/\.png$/, '');
-      const parsed = SkinModelSchema.safeParse(model);
-      if (!hash || !parsed.success || seen.has(hash)) return [];
-      seen.add(hash);
-      return [skin(env, userId, parsed.data, hash)];
-    })
-    .slice(0, RECENT);
 }

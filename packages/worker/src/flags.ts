@@ -25,6 +25,7 @@ const LIMITS = {
   'activity-kept': 300,
   'nicks-per-account': 5,
   'nick-hold-days': 5,
+  'skins-per-account': 36,
 } as const;
 
 export type Switch = keyof typeof SWITCHES;

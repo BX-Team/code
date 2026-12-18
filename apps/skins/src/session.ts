@@ -7,7 +7,7 @@ import { hmac, verifyHmac } from '@bx-team/worker/signature';
 import type { Selectable } from 'kysely';
 import { z } from 'zod';
 import { app, type Ctx, db, signedIn } from './app';
-import { textureUrl } from './profiles';
+import { textureUrl } from './library';
 import type { ProfileTable } from './tables';
 
 /** Mojang's session server paths, which the Riven agent sends here; see the agent's `Hooks.url`. */

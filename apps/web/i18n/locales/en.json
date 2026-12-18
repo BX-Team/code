@@ -1003,7 +1003,7 @@
       "arms": "Arms",
       "classicArms": "Classic arms",
       "slimArms": "Slim arms",
-      "skinsOf": "Skins of {name}",
+      "skinsOf": "Skins of {name} · {n}/{limit}",
       "saving": "Saving…",
       "upload": "Upload PNG",
       "takeOff": "Take the skin off",
@@ -1011,6 +1011,7 @@
       "wearing": "Wearing",
       "wearingLabel": "The skin this nick wears",
       "wear": "Wear this skin",
+      "discard": "Delete this skin",
       "classic": "Classic",
       "slim": "Slim",
       "blank": "Add the nick you play with on offline accounts, up to {limit}. Its skins show up here.",
@@ -1112,6 +1113,8 @@
     "SKIN_TOO_LARGE": "A skin is at most {kib} KiB.",
     "SKIN_NOT_PNG": "A skin is a PNG image.",
     "SKIN_SIZE": "A skin is 64×64 or 64×32 pixels, not {width}×{height}.",
-    "SKIN_UNKNOWN": "That skin is no longer there."
+    "SKIN_UNKNOWN": "That skin is no longer there.",
+    "SKIN_LIMIT": "A BX ID keeps at most {max} skins. Delete one first.",
+    "SKIN_WORN": "{name} wears this skin. Take it off first."
   }
 }

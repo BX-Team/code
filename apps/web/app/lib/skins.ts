@@ -58,6 +58,10 @@ export async function selectSkin(name: string, hash: string, model: SkinModel): 
   return ProfileSchema.parse(await (await call(`${nick(name)}/skin`, json({ hash, model }))).json());
 }
 
+export async function deleteSkin(hash: string): Promise<void> {
+  await call(`/me/${hash}`, { method: 'DELETE' });
+}
+
 export async function resetSkin(name: string): Promise<void> {
   await call(`${nick(name)}/skin`, { method: 'DELETE' });
 }

@@ -12,9 +12,14 @@ export const SkinSchema = z.object({
 });
 
 /** The skins this BX ID uploaded, newest first: the library any of its nicks can wear. */
-export const MySkinsSchema = z.object({ recent: z.array(SkinSchema) });
+export const MySkinsSchema = z.object({
+  recent: z.array(SkinSchema),
+  limit: z.number(),
+});
 
-export const SelectSkinSchema = z.object({ hash: z.string().regex(/^[0-9a-f]{64}$/), model: SkinModelSchema });
+export const SkinHashSchema = z.string().regex(/^[0-9a-f]{64}$/);
+
+export const SelectSkinSchema = z.object({ hash: SkinHashSchema, model: SkinModelSchema });
 
 /** An offline nick as the vanilla client allows it; unique without regard to case. */
 export const NickSchema = z.string().regex(/^[A-Za-z0-9_]{3,16}$/, 'A nick is 3 to 16 letters, digits or underscores');

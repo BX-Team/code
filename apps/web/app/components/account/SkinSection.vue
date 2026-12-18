@@ -1,8 +1,17 @@
 <script setup lang="ts">
 import type { HeldNick, Profile, Skin, SkinModel } from '@bx-team/types/schema/skins';
-import { Ban, Plus, Trash2, Undo2, Upload, UserPlus } from '@lucide/vue';
+import { Ban, Plus, Trash2, Undo2, Upload, UserPlus, X } from '@lucide/vue';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
-import { claimNick, fetchMySkins, fetchProfiles, releaseNick, resetSkin, selectSkin, uploadSkin } from '~/lib/skins';
+import {
+  claimNick,
+  deleteSkin,
+  fetchMySkins,
+  fetchProfiles,
+  releaseNick,
+  resetSkin,
+  selectSkin,
+  uploadSkin,
+} from '~/lib/skins';
 
 const { t } = useI18n();
 const format = useFormat();
@@ -11,6 +20,7 @@ const held = ref<HeldNick[]>([]);
 const limit = ref(5);
 const picked = ref<string | null>(null);
 const recent = ref<Skin[]>([]);
+const skinLimit = ref(0);
 const model = ref<SkinModel>('classic');
 const loaded = ref(false);
 const busy = ref(false);
@@ -34,6 +44,7 @@ onMounted(async () => {
   try {
     const [mine, nicks] = await Promise.all([fetchMySkins(), fetchProfiles()]);
     recent.value = mine.recent;
+    skinLimit.value = mine.limit;
     take(nicks.profiles, nicks.held, nicks.limit);
   } catch {
     error.value = t('account.skins.unreachable');
@@ -92,7 +103,7 @@ async function reload() {
 function update(next: Profile) {
   profiles.value = profiles.value.map(p => (p.name === next.name ? next : p));
   const worn = next.skin;
-  if (worn) recent.value = [worn, ...recent.value.filter(s => s.hash !== worn.hash)].slice(0, 12);
+  if (worn) recent.value = [worn, ...recent.value.filter(s => s.hash !== worn.hash)];
 }
 
 async function openAdd() {
@@ -141,6 +152,13 @@ async function wear(choice: Skin) {
   const name = picked.value;
   if (!name) return;
   await act(async () => update(await selectSkin(name, choice.hash, model.value)));
+}
+
+async function discard(item: Skin) {
+  await act(async () => {
+    await deleteSkin(item.hash);
+    recent.value = recent.value.filter(s => s.hash !== item.hash);
+  });
 }
 
 async function reset() {
@@ -271,6 +289,8 @@ async function reset() {
 				<template v-if="current">
 					<i18n-t keypath="account.skins.skinsOf" tag="span" class="label" scope="global">
 						<template #name><span class="mono">{{ current.name }}</span></template>
+						<template #n>{{ recent.length }}</template>
+						<template #limit>{{ skinLimit }}</template>
 					</i18n-t>
 					<ul class="grid">
 						<li>
@@ -293,7 +313,7 @@ async function reset() {
 								{{ $t('account.skins.noSkin') }}
 							</button>
 						</li>
-						<li v-for="item in recent" :key="item.hash">
+						<li v-for="item in recent" :key="item.hash" class="kept">
 							<button
 								type="button"
 								class="tile"
@@ -313,6 +333,17 @@ async function reset() {
 											? $t('account.skins.slim')
 											: $t('account.skins.classic')
 								}}
+							</button>
+							<button
+								v-if="skin?.hash !== item.hash"
+								type="button"
+								class="discard"
+								:disabled="busy"
+								:aria-label="$t('account.skins.discard')"
+								:title="$t('account.skins.discard')"
+								@click="discard(item)"
+							>
+								<X :size="14" :stroke-width="1.8" />
 							</button>
 						</li>
 					</ul>
@@ -598,6 +629,41 @@ async function reset() {
 	border-color: var(--accent);
 	color: var(--fg-hi);
 	cursor: default;
+}
+
+.kept {
+	position: relative;
+}
+
+.discard {
+	position: absolute;
+	top: 0;
+	right: 0;
+	display: grid;
+	width: 32px;
+	height: 32px;
+	place-items: center;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--mute);
+	cursor: pointer;
+}
+
+.discard:hover:not(:disabled),
+.discard:focus-visible {
+	color: var(--fg-hi);
+}
+
+@media (pointer: coarse) {
+	.grid {
+		grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+	}
+
+	.discard {
+		width: 44px;
+		height: 44px;
+	}
 }
 
 .tile--add {
