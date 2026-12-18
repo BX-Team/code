@@ -12,8 +12,8 @@
     "./schema/skins": "./src/schemas/skins.ts"
   },
   "dependencies": {
-    "@hono/zod-openapi": "^1.6.3",
-    "hono": "^4.13.21",
+    "@hono/zod-openapi": "^1.6.4",
+    "hono": "^5.0.3",
     "zod": "^4.6.7"
   }
 }

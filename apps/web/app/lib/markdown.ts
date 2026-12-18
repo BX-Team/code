@@ -52,6 +52,7 @@ export function renderNotes(source: string): string {
     FORBID_TAGS: ['style'],
     FORBID_ATTR: ['style'],
   });
+  if (!fragment) return '';
 
   for (const link of fragment.querySelectorAll('a')) {
     if (!ABSOLUTE.test(link.getAttribute('href') ?? '')) continue;

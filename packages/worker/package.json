@@ -15,8 +15,8 @@
   },
   "dependencies": {
     "@hono/zod-validator": "0.9.1",
-    "hono": "^4.13.21",
-    "kysely": "0.29.9",
+    "hono": "^5.0.3",
+    "kysely": "0.29.10",
     "zod": "^4.6.7"
   },
   "bin": {
