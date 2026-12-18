@@ -25,6 +25,11 @@ const sections: TeamSection[] = [
   },
 ];
 
+// Inline in the template, this URL makes golar lose the `v-for` variable.
+function profileUrl({ github }: TeamMember) {
+  return github ? `https://github.com/${github}` : undefined;
+}
+
 const { t } = useI18n();
 
 const { data: contributors } = await useContributors();
@@ -60,7 +65,7 @@ useHead({
 					<template v-for="m in s.members" :key="m.name">
 						<component
 							:is="m.github ? 'a' : 'div'"
-							:href="m.github ? `https://github.com/${m.github}` : undefined"
+							:href="profileUrl(m)"
 							:target="m.github ? '_blank' : undefined"
 							:rel="m.github ? 'noopener noreferrer' : undefined"
 							class="team__member"

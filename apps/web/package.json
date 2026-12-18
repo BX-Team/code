@@ -29,13 +29,13 @@
     "skinview3d": "^3.4.2",
     "tw-animate-css": "^1.5.0",
     "vue": "^3.5.48",
+    "vue-router": "^5.7.6",
     "vue-sonner": "2.1.0"
   },
   "devDependencies": {
     "@golar/vue": "^0.1.11",
     "@scalar/nuxt": "^0.6.107",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/markdown-it": "^14.2.0",
     "better-sqlite3": "^13.2.0",
     "golar": "^0.1.11",
     "tailwindcss": "^4.3.5",

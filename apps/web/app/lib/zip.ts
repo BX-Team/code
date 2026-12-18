@@ -26,8 +26,8 @@ export function zip(entries: ZipEntry[], when = new Date()): Blob {
   const time = ((when.getHours() << 11) | (when.getMinutes() << 5) | (when.getSeconds() >> 1)) & 0xffff;
   const date = (((when.getFullYear() - 1980) << 9) | ((when.getMonth() + 1) << 5) | when.getDate()) & 0xffff;
 
-  const local: Uint8Array[] = [];
-  const central: Uint8Array[] = [];
+  const local: Uint8Array<ArrayBuffer>[] = [];
+  const central: Uint8Array<ArrayBuffer>[] = [];
   let offset = 0;
 
   for (const entry of entries) {

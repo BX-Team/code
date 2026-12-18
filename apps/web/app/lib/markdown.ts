@@ -11,7 +11,7 @@ const cellAlign: RendererRule = (tokens, idx, options, _env, self) => {
   const token = tokens[idx];
   const style = token?.attrGet('style');
   if (token && style) {
-    const align = /text-align:\s*(left|center|right)/.exec(style)?.[1];
+    const align = /text-align:\s*(left|center|right)/.exec(String(style))?.[1];
     token.attrs = (token.attrs ?? []).filter(([name]) => name !== 'style');
     if (align) token.attrSet('align', align);
   }

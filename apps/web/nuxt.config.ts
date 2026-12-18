@@ -173,6 +173,9 @@ export default defineNuxtConfig({
 
   future: { compatibilityVersion: 5 },
 
+  // golar drops the `rootDir` Nuxt gives vue-router's Volar plugin, which types `useRoute()` by page.
+  typescript: { tsConfig: { compilerOptions: { rootDir: '..' } } },
+
   experimental: {
     // @nuxt/content still imports useRuntimeConfig from #imports; drop once it supports Nuxt 5.
     nitroAutoImports: true,

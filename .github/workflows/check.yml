@@ -49,5 +49,4 @@ jobs:
         run: bun run generate
       - name: Typecheck
         working-directory: apps/web
-        continue-on-error: true
         run: bun run typecheck
