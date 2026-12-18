@@ -28,6 +28,9 @@ const SOCIAL_PATHS = new Set(['/sign-in/social', '/link-social', '/callback/:id'
 /** Paths where the player ends another device's session, as opposed to signing this one out. */
 const REVOKES = new Set(['/revoke-session', '/revoke-sessions', '/revoke-other-sessions']);
 
+/** Counted from the last use: an active session is renewed daily. */
+const SESSION_SECONDS = 60 * 24 * 60 * 60;
+
 type HookContext = { path?: string; headers?: Headers; request?: Request; context?: { session?: unknown } } | null;
 
 function pictureSource(image: string | null | undefined): string | null {
@@ -63,6 +66,7 @@ export function createAuth(env: Env, ctx: ExecutionContext, request?: Request) {
       },
     },
     session: {
+      expiresIn: SESSION_SECONDS,
       additionalFields: {
         city: { type: 'string', required: false, input: false },
         country: { type: 'string', required: false, input: false },
