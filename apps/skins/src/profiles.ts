@@ -14,9 +14,10 @@ import { badRequest, conflict, notFound, payloadTooLarge, unavailable } from '@b
 import { isOn, limit } from '@bx-team/worker/flags';
 import { sha256Hex } from '@bx-team/worker/hex';
 import { maxBody, place, valid } from '@bx-team/worker/http';
+import { limited } from '@bx-team/worker/ratelimit';
 import type { Selectable } from 'kysely';
 import { z } from 'zod';
-import { app, type Ctx, db, signedIn } from './app';
+import { app, type Bindings, type Ctx, db, signedIn } from './app';
 import { key, library, PATH, skin } from './library';
 import { offlineUuid } from './offline';
 import { isSkinSize, pngSize } from './png';
@@ -45,8 +46,17 @@ app.get(`${PATH}/textures/:userId/:model/:file`, async c => {
   });
 });
 
-app.use(`${PATH}/me/*`, signedIn);
-app.use(`${PATH}/profiles/*`, signedIn);
+const perAccount = limited<Bindings>(
+  env => env.SKINS_LIMIT,
+  c => c.get('userId'),
+);
+// Claiming asks Mojang about the name, taken or not.
+const claims = limited<Bindings>(
+  env => env.CLAIM_LIMIT,
+  c => c.get('userId'),
+);
+app.use(`${PATH}/me/*`, signedIn, perAccount);
+app.use(`${PATH}/profiles/*`, signedIn, perAccount);
 
 app.get(`${PATH}/me`, async c => {
   const [recent, max] = await Promise.all([library(c.env, c.get('userId')), limit(c.env.FLAGS, 'skins-per-account')]);
@@ -80,7 +90,7 @@ app.delete(`${PATH}/me/:hash`, async c => {
 app.get(`${PATH}/profiles`, async c => c.json(await mine(c.env, c.get('userId'))));
 
 /** Claims a nick, or takes back one this BX ID released; 409 when someone else holds it. */
-app.post(`${PATH}/profiles`, valid('json', ClaimNickSchema), async c => {
+app.post(`${PATH}/profiles`, claims, valid('json', ClaimNickSchema), async c => {
   const userId = c.get('userId');
   const { name } = c.req.valid('json');
   const nameKey = name.toLowerCase();

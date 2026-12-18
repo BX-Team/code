@@ -3,10 +3,11 @@ import { fromBase64, fromBase64Url, toBase64, toBase64Url } from '@bx-team/worke
 import { batch } from '@bx-team/worker/db';
 import { HttpError, notFound } from '@bx-team/worker/error';
 import { valid } from '@bx-team/worker/http';
+import { clientNetwork, limited } from '@bx-team/worker/ratelimit';
 import { hmac, verifyHmac } from '@bx-team/worker/signature';
 import type { Selectable } from 'kysely';
 import { z } from 'zod';
-import { app, type Ctx, db, signedIn } from './app';
+import { app, type Bindings, type Ctx, db, signedIn } from './app';
 import { textureUrl } from './library';
 import type { ProfileTable } from './tables';
 
@@ -18,6 +19,11 @@ const JOIN_TTL_MS = 2 * 60 * 1000;
 const RSA = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-1' } as const;
 
 type Row = Selectable<ProfileTable>;
+
+// Game servers call these without a sign-in, and `hasJoined` spends our share of Mojang's own limits.
+const perNetwork = limited<Bindings>(env => env.GAME_LIMIT, clientNetwork);
+app.use(`${SESSION}/*`, perNetwork);
+app.use('/v1/skins/sessionserver/*', perNetwork);
 
 app.get(`${SESSION}/publickey`, async c => c.json({ key: await publicKey(c.env) }));
 

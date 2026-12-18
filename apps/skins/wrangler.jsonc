@@ -18,6 +18,12 @@
   "secrets": {
     "required": ["MOJANG_PROXY_KEY", "TEXTURES_SIGNING_KEY", "GAME_TOKEN_SECRET"]
   },
+  // Counted in each Cloudflare location on its own: GAME by network, the other two by BX ID.
+  "ratelimits": [
+    { "name": "GAME_LIMIT", "namespace_id": "1011", "simple": { "limit": 600, "period": 60 } },
+    { "name": "SKINS_LIMIT", "namespace_id": "1012", "simple": { "limit": 120, "period": 60 } },
+    { "name": "CLAIM_LIMIT", "namespace_id": "1013", "simple": { "limit": 10, "period": 60 } }
+  ],
   "services": [{ "binding": "ID", "service": "id", "entrypoint": "IdService" }],
   "r2_buckets": [{ "binding": "TEXTURES", "bucket_name": "skins" }],
   "flagship": [{ "binding": "FLAGS", "app_id": "bcad6546-ebdf-45f9-bab8-a695beb02755" }],

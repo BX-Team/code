@@ -52,3 +52,14 @@ it('keeps a bounded library: full until a skin no nick wears is deleted', async 
   expect(await env.TEXTURES.head(`librarian/classic/${spare}.png`)).toBeNull();
   expect((await upload('Librarian', limit)).status).toBe(200);
 });
+
+it('limits game servers by network, so one cannot use up what Mojang allows us', async () => {
+  // Over twice the limit, as the limiter's minute may turn over in the middle.
+  const asks = Array.from({ length: 1201 }, (_, i) =>
+    call('/session/minecraft/hasJoined', { headers: { 'cf-connecting-ip': `2001:db8::${(i + 1).toString(16)}` } }),
+  );
+  const statuses = (await Promise.all(asks)).map(answer => answer.status);
+  expect(statuses).toContain(429);
+  const other = await call('/session/minecraft/hasJoined', { headers: { 'cf-connecting-ip': '2001:db8:0:1::1' } });
+  expect(other.status).toBe(400);
+});

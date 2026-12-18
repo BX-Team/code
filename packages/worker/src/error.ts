@@ -27,6 +27,8 @@ export const conflict = (message: string, code?: string, params?: ErrorParams) =
   new HttpError(409, 'Conflict', message, code, params);
 export const payloadTooLarge = (message: string, code?: string, params?: ErrorParams) =>
   new HttpError(413, 'Payload Too Large', message, code, params);
+export const tooManyRequests = (message: string, code?: string, params?: ErrorParams) =>
+  new HttpError(429, 'Too Many Requests', message, code, params);
 export const internal = (message: string) => new HttpError(500, 'Internal Server Error', message);
 export const unavailable = (message: string, code?: string, params?: ErrorParams) =>
   new HttpError(503, 'Service Unavailable', message, code, params);

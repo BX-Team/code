@@ -11,6 +11,7 @@ import {
 import { badRequest, forbidden, HttpError, notFound } from '@bx-team/worker/error';
 import { isOn, limit } from '@bx-team/worker/flags';
 import { list, valid } from '@bx-team/worker/http';
+import { limited } from '@bx-team/worker/ratelimit';
 import { Hono } from 'hono';
 import { db } from '../db';
 import { normalizeFriendCode } from '../friend-code';
@@ -25,7 +26,13 @@ export const PLAY_PATH = '/v1/play';
 
 export const play = new Hono<Bindings>();
 
-play.use(signedIn);
+play.use(
+  signedIn,
+  limited(
+    env => env.PLAY_LIMIT,
+    c => c.get('userId'),
+  ),
+);
 
 play.get('/ice', async c => c.json(await iceServers(c.env)));
 
@@ -56,7 +63,13 @@ play.get('/friends', async c => {
   return c.json(body);
 });
 
-play.post('/friends', valid('json', FriendRequestSchema), async c => {
+// Tighter than the rest: each call tells whether a guessed friend code exists.
+const friendRequests = limited<Bindings>(
+  env => env.FRIEND_REQUEST_LIMIT,
+  c => c.get('userId'),
+);
+
+play.post('/friends', friendRequests, valid('json', FriendRequestSchema), async c => {
   const { code } = c.req.valid('json');
   const userId = c.get('userId');
   const target = await findByFriendCode(db(c.env), normalizeFriendCode(code));

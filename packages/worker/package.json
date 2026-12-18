@@ -11,6 +11,7 @@
     "./flags": "./src/flags.ts",
     "./hex": "./src/hex.ts",
     "./http": "./src/http.ts",
+    "./ratelimit": "./src/ratelimit.ts",
     "./signature": "./src/signature.ts"
   },
   "dependencies": {

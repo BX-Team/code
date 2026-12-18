@@ -37,6 +37,11 @@
   "flagship": [{ "binding": "FLAGS", "app_id": "bcad6546-ebdf-45f9-bab8-a695beb02755" }],
   // Retries what a deleted BX ID left behind, see `src/forget.ts`.
   "triggers": { "crons": ["17 * * * *"] },
+  // Per BX ID, counted in each Cloudflare location on its own.
+  "ratelimits": [
+    { "name": "PLAY_LIMIT", "namespace_id": "1001", "simple": { "limit": 300, "period": 60 } },
+    { "name": "FRIEND_REQUEST_LIMIT", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }
+  ],
   // Products built on BX ID, see `@bx-team/worker/bxid`: deleting a BX ID asks each to forget it.
   "services": [{ "binding": "PRODUCT_SKINS", "service": "skins", "entrypoint": "SkinsService" }],
   "durable_objects": {
