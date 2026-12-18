@@ -17,6 +17,8 @@ export const ActivitySchema = z
     minecraft: z.string().max(32),
     /** A lobby the player hosts that friends may join without an invite. */
     lobby: z.string().max(64).optional(),
+    /** Players in that lobby, the host included. */
+    players: z.int().nonnegative().optional(),
   })
   .nullable();
 
