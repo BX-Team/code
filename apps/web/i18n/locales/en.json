@@ -298,6 +298,13 @@
     "account": "Account",
     "signOut": "Sign out"
   },
+  "legal": {
+    "terms": "Terms of Use",
+    "privacy": "Privacy Policy",
+    "label": "Legal documents",
+    "updated": "Last updated: {date}",
+    "englishOnly": "This document is available in English only."
+  },
   "footer": {
     "site": "Site",
     "elsewhere": "Elsewhere",
@@ -807,6 +814,7 @@
       "sending": "Sending…",
       "emailMe": "Email me a code",
       "newId": "A new BX ID is made the first time you sign in.",
+      "agree": "By signing in you agree to the {terms} and the {privacy}.",
       "code": "Code",
       "signingIn": "Signing in…",
       "signIn": "Sign in",

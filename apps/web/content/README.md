@@ -1,14 +1,15 @@
 # Website content
 
-Source content for the [BX Team website](https://bxteam.org) — the documentation pages. Pages are written in Markdown with [MDC](https://content.nuxt.com/docs/files/markdown) (Markdown Components) and rendered by the `web` Nuxt 4 app via [Nuxt Content](https://content.nuxt.com).
+Source content for the [BX Team website](https://bxteam.org) — the documentation and the legal pages. Pages are written in Markdown with [MDC](https://content.nuxt.com/docs/files/markdown) (Markdown Components) and rendered by the `web` Nuxt 4 app via [Nuxt Content](https://content.nuxt.com).
 
 ## Collections
 
-Content lives in a single collection, declared in [`apps/web/content.config.ts`](../content.config.ts):
+Content lives in two collections, declared in [`apps/web/content.config.ts`](../content.config.ts):
 
 | Collection | Source           | Rendered at        |
 |------------|------------------|--------------------|
 | `docs`     | `docs/**/*.md`   | `/docs/…`          |
+| `legal`    | `legal/*.md`     | `/legal/…`         |
 
 ## Structure
 
@@ -21,6 +22,9 @@ docs/
 │   └── ...
 ├── ndailyrewards/
 └── quark/
+legal/
+├── privacy-policy.md
+└── terms-of-use.md
 ```
 
 Under `docs/`, folders and files are ordered by their numeric prefix (`01.`, `02.`, …). The prefix is stripped from URLs — `01.getting-started/installation.md` becomes `/docs/divinemc/getting-started/installation`.
@@ -37,6 +41,16 @@ title: Installation          # required — shown as the page heading
 description: How to install  # shown below the heading and in SEO meta
 icon: Download               # Lucide icon name — shown in the sidebar
 badge: WIP                   # short label shown next to the sidebar item
+---
+```
+
+**`legal`**
+
+```yaml
+---
+title: Privacy Policy        # required — shown as the page heading
+description: What we keep    # required — SEO meta
+updated: "2026-12-19"        # required — change it with every revision, in quotes
 ---
 ```
 

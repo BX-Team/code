@@ -10,6 +10,8 @@ const links = computed<FooterLink[]>(() => [
   { label: t('nav.docs'), href: '/docs' },
   { label: t('nav.downloads'), href: sitePath('/downloads') },
   { label: t('nav.tools'), href: sitePath('/tools') },
+  { label: t('legal.terms'), href: sitePath('/legal/terms-of-use') },
+  { label: t('legal.privacy'), href: sitePath('/legal/privacy-policy') },
 ]);
 
 const socials: FooterLink[] = [

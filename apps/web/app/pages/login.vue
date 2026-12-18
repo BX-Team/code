@@ -143,7 +143,13 @@ async function social(provider: 'discord' | 'github') {
 				<p v-if="error" class="hint bad" role="alert">{{ error }}</p>
 			</form>
 
-			<p class="hint terms">{{ $t('account.login.newId') }}</p>
+			<p class="hint terms">
+				{{ $t('account.login.newId') }}
+				<i18n-t keypath="account.login.agree" scope="global">
+					<template #terms><NuxtLink :to="sitePath('/legal/terms-of-use')">{{ $t('legal.terms') }}</NuxtLink></template>
+					<template #privacy><NuxtLink :to="sitePath('/legal/privacy-policy')">{{ $t('legal.privacy') }}</NuxtLink></template>
+				</i18n-t>
+			</p>
 		</template>
 
 		<form v-else class="form" @submit.prevent="signIn">
@@ -175,5 +181,11 @@ async function social(provider: 'discord' | 'github') {
 
 .terms {
 	text-align: center;
+}
+
+.terms a {
+	color: var(--fg);
+	text-decoration: underline;
+	text-underline-offset: 3px;
 }
 </style>

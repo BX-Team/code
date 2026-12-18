@@ -12,5 +12,14 @@ export default defineContentConfig({
         badge: z.string().optional(),
       }),
     }),
+    legal: defineCollection({
+      type: 'page',
+      source: 'legal/*.md',
+      schema: z.object({
+        title: z.string(),
+        description: z.string(),
+        updated: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      }),
+    }),
   },
 });
