@@ -6,6 +6,7 @@ import { activity } from './activity';
 import { apps } from './apps';
 import { BASE_PATH, createAuth } from './auth';
 import { device } from './device';
+import { retryForgets } from './forget';
 import { notice } from './notice';
 import { picture } from './picture';
 import { PLAY_PATH, play } from './play/routes';
@@ -38,7 +39,10 @@ app.on(['GET', 'POST'], `${BASE_PATH}/*`, c =>
 app.onError(errorHandler);
 app.notFound(notFoundHandler);
 
-export default { fetch: app.fetch } satisfies ExportedHandler<Env>;
+export default {
+  fetch: app.fetch,
+  scheduled: (_controller, env) => retryForgets(env),
+} satisfies ExportedHandler<Env>;
 
 export { UserHub } from './play/hub';
 export { Lobby } from './play/lobby';

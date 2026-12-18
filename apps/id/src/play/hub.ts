@@ -70,6 +70,8 @@ export class UserHub extends DurableObject<Env> {
 
   async webSocketClose(ws: WebSocket) {
     if (this.watching(ws) || this.sockets(ws).length > 0) return;
+    // Closed by `erase`: writing now would bring back storage of a deleted BX ID.
+    if (!(await this.ctx.storage.get('userId'))) return;
     await this.ctx.storage.delete('activity');
     if ((await this.status()) !== 'invisible') await this.ctx.storage.put('lastSeen', new Date().toISOString());
     await this.broadcast(ws);
@@ -130,6 +132,15 @@ export class UserHub extends DurableObject<Env> {
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
     if (userId) await this.ctx.storage.put('userId', userId);
+  }
+
+  /** The BX ID was deleted: as `reset`, but the account page goes too and nothing stays in storage. */
+  async erase() {
+    await this.reset();
+    for (const ws of this.ctx.getWebSockets()) {
+      if (ws.readyState === WebSocket.OPEN) ws.close(4001, 'This BX ID was deleted');
+    }
+    await this.ctx.storage.deleteAll();
   }
 
   private async status(): Promise<Status> {

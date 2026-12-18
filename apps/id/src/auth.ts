@@ -1,4 +1,3 @@
-import { products } from '@bx-team/worker/bxid';
 import { isOn, limit, type Switch } from '@bx-team/worker/flags';
 import { list, place } from '@bx-team/worker/http';
 import { betterAuth } from 'better-auth';
@@ -10,6 +9,7 @@ import { emailOTP } from 'better-auth/plugins/email-otp';
 import { username } from 'better-auth/plugins/username';
 import { db } from './db';
 import { type Happened, origin, record, rememberApp, rememberDeviceRequest } from './events';
+import { expectForget, forgetAccount } from './forget';
 import { freshFriendCode } from './friend-code';
 import { sendCode } from './mail';
 import { everyoneKnown, tellRemoved } from './play/hub';
@@ -84,14 +84,10 @@ export function createAuth(env: Env, ctx: ExecutionContext, request?: Request) {
         beforeDelete: async user => {
           // The friendships go with the user's row, so who to tell is read first.
           known = await everyoneKnown(env, user.id);
+          await expectForget(env, user.id);
         },
         afterDelete: async user => {
-          ctx.waitUntil(
-            Promise.all([
-              tellRemoved(env, user.id, known),
-              ...products(env).map(product => product.forget(user.id)),
-            ]),
-          );
+          ctx.waitUntil(Promise.all([tellRemoved(env, user.id, known), forgetAccount(env, user.id)]));
         },
       },
     },

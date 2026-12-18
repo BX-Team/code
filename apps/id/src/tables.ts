@@ -63,6 +63,11 @@ export interface FriendshipTable {
   createdAt: string;
 }
 
+export interface PendingForgetTable {
+  userId: string;
+  createdAt: string;
+}
+
 export interface RateLimitTable {
   id: string;
   key: string;
@@ -113,6 +118,7 @@ export interface Tables {
   deviceCode: DeviceCodeTable;
   deviceRequest: DeviceRequestTable;
   friendship: FriendshipTable;
+  pendingForget: PendingForgetTable;
   rateLimit: RateLimitTable;
   session: SessionTable;
   user: UserTable;
