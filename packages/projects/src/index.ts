@@ -98,6 +98,23 @@ export const PROJECTS: Project[] = [
     repo: 'BX-Team/Nyx',
   },
   {
+    key: 'moonglass',
+    name: 'moonglass',
+    repo: 'BX-Team/moonglass',
+    release: {
+      files: [
+        { kind: 'cargo-manifest' },
+        { kind: 'cargo-lock' },
+        {
+          kind: 'replace',
+          path: 'README.md',
+          replacements: [{ pattern: /^moonglass = "[^"]*"$/m, with: 'moonglass = "{version}"' }],
+          stableOnly: true,
+        },
+      ],
+    },
+  },
+  {
     key: 'vanilla-reimagined',
     name: 'Vanilla Reimagined',
     repo: 'BX-Team/Vanilla-Reimagined',
