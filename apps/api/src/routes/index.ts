@@ -10,7 +10,6 @@ export const routes = router();
 
 // Only the read side is cached; the publish routes are guarded and must not be.
 routes.use('/v1/projects/*', edgeCache);
-routes.use('/v1/projects', edgeCache);
 routes.use('/v1/builds/*', edgeCache);
 
 routes.route('/', internalRoutes);

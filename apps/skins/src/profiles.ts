@@ -47,7 +47,6 @@ app.get(`${PATH}/textures/:userId/:model/:file`, async c => {
 });
 
 app.use(`${PATH}/me`, signedIn);
-app.use(`${PATH}/profiles`, signedIn);
 app.use(`${PATH}/profiles/*`, signedIn);
 
 app.get(`${PATH}/me`, async c => c.json({ recent: await recent(c.env, c.get('userId')) } satisfies MySkins));

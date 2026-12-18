@@ -12,7 +12,7 @@ export const app = new Hono<Bindings>();
 
 // Before any route, as Hono runs middleware only for later ones: textures are public, the rest is for the site's origins.
 app.use('/v1/skins/textures/*', cors({ origin: '*' }));
-for (const path of ['/v1/skins/me', '/v1/skins/profiles', '/v1/skins/profiles/*']) {
+for (const path of ['/v1/skins/me', '/v1/skins/profiles/*']) {
   app.use(path, (c, next) =>
     cors({
       origin: list(c.env.TRUSTED_ORIGINS),
