@@ -1,4 +1,5 @@
 import { unauthorized } from '@bx-team/worker/error';
+import { maxBody } from '@bx-team/worker/http';
 import {
   type APIChatInputApplicationCommandInteraction,
   type APIInteraction,
@@ -17,7 +18,7 @@ import { verifyInteraction } from '../discord/verify';
 export const discord = new Hono<BotEnv>();
 
 // Answered within Discord's 3 seconds and never deferred: a Worker can't outlive its response.
-discord.post('/interactions', async c => {
+discord.post('/interactions', maxBody(1024 * 1024), async c => {
   const body = await c.req.text();
   const valid = await verifyInteraction(
     c.env.DISCORD_PUBLIC_KEY,

@@ -13,7 +13,7 @@ import { bxid } from '@bx-team/worker/bxid';
 import { badRequest, conflict, notFound, payloadTooLarge, unavailable } from '@bx-team/worker/error';
 import { isOn, limit } from '@bx-team/worker/flags';
 import { sha256Hex } from '@bx-team/worker/hex';
-import { place, valid } from '@bx-team/worker/http';
+import { maxBody, place, valid } from '@bx-team/worker/http';
 import type { Selectable } from 'kysely';
 import { z } from 'zod';
 import { app, type Ctx, db, signedIn } from './app';
@@ -116,6 +116,9 @@ app.delete(`${PATH}/profiles/:name`, async c => {
 /** The PNG is the body; `?model=slim` picks Alex's arms. It joins the library and the nick wears it. */
 app.put(
   `${PATH}/profiles/:name/skin`,
+  maxBody(MAX_BYTES, () =>
+    payloadTooLarge(`A skin is at most ${MAX_BYTES / 1024} KiB`, 'SKIN_TOO_LARGE', { kib: MAX_BYTES / 1024 }),
+  ),
   valid('query', z.object({ model: SkinModelSchema.default('classic') })),
   async c => {
     const userId = c.get('userId');
@@ -124,8 +127,6 @@ app.put(
     const row = await owned(c.env, userId, c.req.param('name'));
     const { model } = c.req.valid('query');
     const bytes = new Uint8Array(await c.req.arrayBuffer());
-    if (bytes.length > MAX_BYTES)
-      throw payloadTooLarge(`A skin is at most ${MAX_BYTES / 1024} KiB`, 'SKIN_TOO_LARGE', { kib: MAX_BYTES / 1024 });
     const size = pngSize(bytes);
     if (!size) throw badRequest('A skin is a PNG image', 'SKIN_NOT_PNG');
     if (!isSkinSize(size))

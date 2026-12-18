@@ -1,5 +1,6 @@
 import { type PublishEvent, PublishEventSchema } from '@bx-team/types/schema/downloads';
 import { badRequest, unauthorized } from '@bx-team/worker/error';
+import { maxBody } from '@bx-team/worker/http';
 import { verifySignature } from '@bx-team/worker/signature';
 import { Hono } from 'hono';
 import { RELEASES_CHANNEL } from '../config/routing';
@@ -11,7 +12,7 @@ import { buildPublishedEmbed } from '../downloads/embeds';
 export const api = new Hono<BotEnv>();
 
 // The payload only names the build; the embed comes from a read-back, so a corrected row shows up too.
-api.post('/webhook', async c => {
+api.post('/webhook', maxBody(64 * 1024), async c => {
   const raw = await c.req.arrayBuffer();
   const signature = c.req.header('X-Api-Signature') ?? null;
 

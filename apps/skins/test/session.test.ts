@@ -33,6 +33,20 @@ async function verify(value: string, signature: string) {
   return crypto.subtle.verify('RSASSA-PKCS1-v1_5', pub, sig, new TextEncoder().encode(value));
 }
 
+it('refuses an oversized skin, streamed or not', async () => {
+  await claim('BigSkin');
+  const big = new Uint8Array(32 * 1024 + 1);
+  for (const body of [big, new Blob([big]).stream()]) {
+    const answer = await call('/v1/skins/profiles/BigSkin/skin', {
+      method: 'PUT',
+      headers: { authorization: ALICE },
+      body,
+    });
+    expect(answer.status).toBe(413);
+    expect(await answer.json()).toMatchObject({ code: 'SKIN_TOO_LARGE', params: { kib: 32 } });
+  }
+});
+
 describe('game session', () => {
   it('lets a nick join only with its own token, signed so the agent trusts it', async () => {
     const { id } = (await (await claim('AliceNick')).json()) as { id: string };

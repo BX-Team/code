@@ -1,7 +1,8 @@
 import { zValidator } from '@hono/zod-validator';
 import type { ValidationTargets } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import type { z } from 'zod';
-import { badRequest } from './error';
+import { badRequest, payloadTooLarge } from './error';
 
 /** A comma-separated list from a Worker variable, such as `TRUSTED_ORIGINS`. */
 export function list(value: string): string[] {
@@ -18,6 +19,16 @@ export function valid<Target extends keyof ValidationTargets, Schema extends z.Z
 ) {
   return zValidator(target, schema, result => {
     if (!result.success) throw badRequest(result.error.issues[0]?.message ?? `Invalid ${target}`, 'INVALID_INPUT');
+  });
+}
+
+/** Refuses a body over `maxSize` bytes before the handler reads it, with the shared 413 unless `error` gives its own. */
+export function maxBody(maxSize: number, error = () => payloadTooLarge(`The body is over ${maxSize} bytes`)) {
+  return bodyLimit({
+    maxSize,
+    onError: () => {
+      throw error();
+    },
   });
 }
 

@@ -7,6 +7,7 @@ import {
   WorkflowRunEventSchema,
 } from '@bx-team/types/schema/github';
 import { badRequest, unauthorized } from '@bx-team/worker/error';
+import { maxBody } from '@bx-team/worker/http';
 import { verifySignature } from '@bx-team/worker/signature';
 import type { APIEmbed } from 'discord-api-types/v10';
 import { Hono } from 'hono';
@@ -24,10 +25,13 @@ import { addToProject, moveClosed } from '../handlers/project';
 import { onPush, onReleaseMerged, onReleaseRun } from '../handlers/release';
 import { checkTitle } from '../handlers/title';
 
+/** GitHub caps its own payloads at 25 MB. */
+const MAX_BYTES = 25 * 1024 * 1024;
+
 export const github = new Hono<BotEnv>();
 
 // A failed repository job fails the delivery so it can be redelivered; a failed announcement doesn't, as that would rerun the job.
-github.post('/webhook', async c => {
+github.post('/webhook', maxBody(MAX_BYTES), async c => {
   const raw = await c.req.arrayBuffer();
   const signature = c.req.header('X-Hub-Signature-256') ?? null;
   if (!(await verifySignature(c.env.GITHUB_WEBHOOK_SECRET, signature, raw))) throw unauthorized();
