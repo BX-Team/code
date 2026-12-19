@@ -68,7 +68,24 @@ export type DeviceOrigin = z.infer<typeof DeviceOriginSchema>;
 /** A line the site shows above every page, set from a Flagship flag; `null` shows nothing. */
 export const BannerSchema = z.object({ text: z.string().min(1).max(300), tone: z.enum(['info', 'warning']) });
 
-export const NoticeSchema = z.object({ banner: BannerSchema.nullable() });
+/** What Riven shows under its title bar, set from a Flagship flag; below `minVersion` it asks to update. */
+export const LauncherNoticeSchema = z
+  .object({
+    text: z.object({ en: z.string().min(1).max(300), ru: z.string().min(1).max(300).optional() }).optional(),
+    tone: z.enum(['info', 'warning']).default('info'),
+    url: z.url({ protocol: /^https$/ }).optional(),
+    minVersion: z
+      .string()
+      .regex(/^\d+\.\d+\.\d+$/)
+      .optional(),
+  })
+  .refine(notice => notice.text || notice.minVersion);
+
+export const NoticeSchema = z.object({
+  banner: BannerSchema.nullable(),
+  launcher: LauncherNoticeSchema.nullable().default(null),
+});
 
 export type Banner = z.infer<typeof BannerSchema>;
+export type LauncherNotice = z.infer<typeof LauncherNoticeSchema>;
 export type Notice = z.infer<typeof NoticeSchema>;

@@ -42,7 +42,7 @@ export async function limit(flags: Flagship, key: Limit): Promise<number> {
   return Number.isInteger(value) && value >= 1 ? value : LIMITS[key];
 }
 
-/** The JSON of the `site-banner` flag, unchecked; `{}` while it is off. */
-export async function bannerFlag(flags: Flagship): Promise<unknown> {
-  return flags.getObjectValue('site-banner', {}).catch(() => ({}));
+/** The JSON of a notice flag, unchecked; `{}` while it is off. */
+export async function noticeFlag(flags: Flagship, key: 'site-banner' | 'launcher-notice'): Promise<unknown> {
+  return flags.getObjectValue(key, {}).catch(() => ({}));
 }
