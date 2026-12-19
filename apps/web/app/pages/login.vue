@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import discordSvgRaw from '~/assets/external/discord.svg?raw';
 import githubSvgRaw from '~/assets/external/github.svg?raw';
 import { auth, safeNext } from '~/lib/auth';
-import { mountTurnstile } from '~/lib/turnstile';
 
 const { t } = useI18n();
 const sitePath = useSitePath();
@@ -30,28 +29,13 @@ const lead = computed(() =>
 const emailValid = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()));
 const otpValid = computed(() => /^\d{6}$/.test(otp.value.trim()));
 
-const captchaEl = ref<HTMLElement>();
-const captcha = ref<string | null>(null);
-let widget: Awaited<ReturnType<typeof mountTurnstile>> | undefined;
-
-watch(
-  captchaEl,
-  async el => {
-    widget?.remove();
-    widget = undefined;
-    if (!el) return;
-    try {
-      widget = await mountTurnstile(el, token => {
-        captcha.value = token;
-      });
-    } catch {
-      error.value = t('account.login.captcha');
-    }
-  },
-  { flush: 'post' },
-);
-
-onBeforeUnmount(() => widget?.remove());
+const {
+  el: captchaEl,
+  token: captcha,
+  reset,
+} = useTurnstile(() => {
+  error.value = t('account.login.captcha');
+});
 
 watch(
   () => session.value.data,
@@ -69,8 +53,7 @@ async function sendCode() {
     { email: email.value.trim(), type: 'sign-in' },
     { headers: { 'x-captcha-response': captcha.value } },
   );
-  // A Turnstile token passes once, so every attempt needs a fresh one.
-  widget?.reset();
+  reset();
   busy.value = false;
   if (failed) {
     error.value = errorText(failed);

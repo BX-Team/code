@@ -20,6 +20,7 @@ export const ActivityKindSchema = z.enum([
   'device-removed',
   'name',
   'username',
+  'email',
   'picture',
   'linked',
   'unlinked',

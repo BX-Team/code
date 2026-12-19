@@ -13,6 +13,7 @@ export default defineConfig(async () => ({
           SITE_URL: 'https://example.test',
           TRUSTED_ORIGINS: 'https://example.test',
           BETTER_AUTH_SECRET: randomBytes(32).toString('hex'),
+          SMTP_HOST: 'smtp.example.test',
           SMTP_PASSWORD: 'x',
           TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
           DISCORD_CLIENT_ID: 'x',

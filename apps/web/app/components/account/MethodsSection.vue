@@ -17,6 +17,7 @@ const PROVIDERS: { id: Provider; name: string; icon: string }[] = [
 /** Provider id to Better Auth's own account id, which unlinking takes. */
 const linked = ref<Map<string, string> | null>(null);
 const busy = ref('');
+const changing = ref(false);
 const { refresh } = useAccountData();
 const notify = useNotify();
 
@@ -68,7 +69,11 @@ async function disconnect(provider: Provider) {
 					<span class="name">{{ $t('account.methods.emailCode') }}</span>
 					<span class="sub">{{ email }}</span>
 				</div>
-				<span class="badge">{{ $t('account.methods.alwaysOn') }}</span>
+				<div class="actions">
+					<button type="button" class="btn small" :disabled="changing" @click="changing = true">
+						{{ $t('account.methods.change') }}
+					</button>
+				</div>
 			</li>
 			<li v-for="provider in PROVIDERS" :key="provider.id">
 				<span class="mark" aria-hidden="true" v-html="provider.icon" />
@@ -92,6 +97,7 @@ async function disconnect(provider: Provider) {
 				</div>
 			</li>
 		</ul>
+		<AccountEmailChange v-if="changing" :email="email" @close="changing = false" />
 		<p v-if="returned" class="hint bad" role="alert">{{ returned }}</p>
 	</AccountSection>
 </template>

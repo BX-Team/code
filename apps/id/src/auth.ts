@@ -11,7 +11,7 @@ import { db } from './db';
 import { type Happened, origin, record, rememberApp, rememberDeviceRequest } from './events';
 import { expectForget, forgetAccount } from './forget';
 import { freshFriendCode } from './friend-code';
-import { sendCode } from './mail';
+import { sendCode, sendEmailChanged } from './mail';
 import { everyoneKnown, tellRemoved } from './play/hub';
 import { freshUsername } from './username';
 
@@ -44,6 +44,7 @@ function pictureSource(image: string | null | undefined): string | null {
 export function createAuth(env: Env, ctx: ExecutionContext, request?: Request) {
   let signedUp = false;
   let profileChanges: Happened[] = [];
+  let leftEmail: string | null = null;
   let known: string[] = [];
   const from = (hook: HookContext) => origin(hook?.headers ?? hook?.request?.headers, request?.cf);
 
@@ -150,7 +151,7 @@ export function createAuth(env: Env, ctx: ExecutionContext, request?: Request) {
             if (!userId) return;
             const old = await db(env)
               .selectFrom('user')
-              .select(['name', 'username', 'displayUsername', 'image'])
+              .select(['name', 'email', 'username', 'displayUsername', 'image'])
               .where('id', '=', userId)
               .executeTakeFirst();
             if (!old) return;
@@ -162,12 +163,18 @@ export function createAuth(env: Env, ctx: ExecutionContext, request?: Request) {
             if (now !== undefined && now !== was) changes.push({ kind: 'username', detail: { from: was, to: now } });
             if (data.image !== undefined && data.image !== old.image)
               changes.push({ kind: 'picture', detail: { source: pictureSource(data.image as string | null) } });
+            if (data.email !== undefined && data.email !== old.email) {
+              changes.push({ kind: 'email', detail: { to: data.email } });
+              leftEmail = old.email;
+            }
             profileChanges = changes;
           },
           after: async (user, hook) => {
             const changes = profileChanges;
             profileChanges = [];
             for (const change of changes) await record(env, user.id, { ...change, ...from(hook) });
+            if (leftEmail) ctx.waitUntil(sendEmailChanged(env, leftEmail));
+            leftEmail = null;
           },
         },
       },
@@ -259,12 +266,11 @@ export function createAuth(env: Env, ctx: ExecutionContext, request?: Request) {
       emailOTP({
         expiresIn: 300,
         storeOTP: 'hashed',
-        sendVerificationOTP: async ({ email, otp }) => {
-          if (new URL(env.BASE_URL).hostname === 'localhost') console.log(`BX ID code for ${email}: ${otp}`);
-          // `.test` is reserved (RFC 2606) and never receives mail.
-          if (email.endsWith('.test')) return;
+        // The current address confirms first, so a session left open somewhere cannot take the BX ID over.
+        changeEmail: { enabled: true, verifyCurrentEmail: true },
+        sendVerificationOTP: async ({ email, otp, type }) => {
           // Answering before the mail is out keeps the response time from telling which addresses exist.
-          ctx.waitUntil(sendCode(env, email, otp));
+          ctx.waitUntil(sendCode(env, email, otp, type));
         },
       }),
       username(),

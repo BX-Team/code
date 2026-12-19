@@ -106,6 +106,7 @@ When you write to gdpr@bxteam.org or support@bxteam.org, we receive and store yo
 |---|---|
 | Running your BX ID, friends, nicks and skins | Contract (Art. 6(1)(b)) |
 | Emailing you sign-in codes | Contract (Art. 6(1)(b)) |
+| Emailing you about a changed email address | Legitimate interest in security (Art. 6(1)(f)) |
 | Sessions, activity and limits on requests, to keep accounts and the Services secure | Legitimate interest in security (Art. 6(1)(f)) |
 | Technical logs, to find and fix faults | Legitimate interest (Art. 6(1)(f)) |
 | Answering support messages | Legitimate interest (Art. 6(1)(f)) |
@@ -174,7 +175,7 @@ If you are in the European Economic Area, the United Kingdom or another place wi
 - **object** to processing based on legitimate interest (Art. 21)
 - **complain** to your data protection authority (Art. 77)
 
-You can do much of this yourself on your [account page](https://bxteam.org/account): see your sessions and activity, change your name and picture, remove nicks and skins, and delete your BX ID.
+You can do much of this yourself on your [account page](https://bxteam.org/account): see your sessions and activity, change your name, picture and email, remove nicks and skins, and delete your BX ID.
 
 For anything else, write to **gdpr@bxteam.org**, from the address of your BX ID if you can. We answer within **30 days**. We may ask you to confirm that the account is yours.
 

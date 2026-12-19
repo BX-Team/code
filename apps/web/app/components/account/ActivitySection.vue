@@ -6,6 +6,7 @@ import {
   KeyRound,
   LogIn,
   LogOut,
+  Mail,
   MonitorX,
   Shirt,
   Sparkles,
@@ -70,6 +71,8 @@ function describe(event: ActivityEvent): { icon: Component; title: string } {
       return { icon: UserPen, title: d.to ? t(key('name'), { name: d.to }) : t(key('nameRemoved')) };
     case 'username':
       return { icon: AtSign, title: t(key('username'), { name: `@${d.to}` }) };
+    case 'email':
+      return { icon: Mail, title: t(key('email'), { email: d.to }) };
     case 'picture': {
       const from = PROVIDER_NAMES[d.source ?? ''];
       return {
