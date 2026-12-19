@@ -21,9 +21,11 @@ import {
   ScrollText,
   Server,
   ShieldCheck,
+  Shirt,
   Snowflake,
   SquareTerminal,
   Timer,
+  Users,
   Workflow,
   Zap,
 } from '@lucide/vue';
@@ -282,6 +284,16 @@ export const PROJECTS: Project[] = [
       {
         icon: Gamepad2,
         id: 'full-launcher',
+      },
+      {
+        icon: Users,
+        id: 'friends',
+        href: '/docs/riven/online/playing-together',
+      },
+      {
+        icon: Shirt,
+        id: 'nicks-and-skins',
+        href: '/docs/riven/online/nicks-and-skins',
       },
       {
         icon: Download,

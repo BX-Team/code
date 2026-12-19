@@ -160,6 +160,14 @@
           "title": "Full launcher",
           "body": "Instances, Microsoft and offline accounts, automatic Java, Vanilla, Fabric, Quilt, NeoForge and Forge."
         },
+        "friends": {
+          "title": "Friends and shared worlds",
+          "body": "See who is online and what they play, and let friends into your world with no port forwarding and no server."
+        },
+        "nicks-and-skins": {
+          "title": "Nicks and skins",
+          "body": "Keep up to five offline nicks on your BX ID, each with a skin that other Riven players see in the game."
+        },
         "packs-from-a-link": {
           "title": "Packs from a link",
           "body": "Modrinth modpacks, .mrpack, Prism exports and Riven packs; a pack updates itself before every launch."
