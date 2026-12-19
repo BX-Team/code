@@ -48,6 +48,8 @@ So that you can see where your BX ID is used and notice a sign-in that is not yo
 - **Activity**: sign-ins, sign-outs and changes to your account, each with the IP address, user agent, city and country it came from
 - **App sign-in requests**: the same details of the device that asked for a code, shown to you before you approve it
 
+When someone signs in from a device or city that is not in your activity yet, we email you the device, the approximate place, the IP address and the time.
+
 Cloudflare works out the city and country from the IP address. We do not ask your device for its location.
 
 To stop abuse we also count requests per IP address and per BX ID for a short time.
@@ -106,7 +108,7 @@ When you write to gdpr@bxteam.org or support@bxteam.org, we receive and store yo
 |---|---|
 | Running your BX ID, friends, nicks and skins | Contract (Art. 6(1)(b)) |
 | Emailing you sign-in codes | Contract (Art. 6(1)(b)) |
-| Emailing you about a changed email address | Legitimate interest in security (Art. 6(1)(f)) |
+| Emailing you about a sign-in from a new device or a changed email address | Legitimate interest in security (Art. 6(1)(f)) |
 | Sessions, activity and limits on requests, to keep accounts and the Services secure | Legitimate interest in security (Art. 6(1)(f)) |
 | Technical logs, to find and fix faults | Legitimate interest (Art. 6(1)(f)) |
 | Answering support messages | Legitimate interest (Art. 6(1)(f)) |

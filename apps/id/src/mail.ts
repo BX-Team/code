@@ -8,6 +8,13 @@ interface Mail {
 
 export type CodePurpose = 'sign-in' | 'email-verification' | 'change-email' | 'forget-password';
 
+/** One sign-in as its mail describes it. */
+export interface SignIn {
+  device: string;
+  place: string | null;
+  ipAddress: string | null;
+}
+
 async function send(env: Env, to: string, mail: Mail) {
   if (new URL(env.BASE_URL).hostname === 'localhost') console.log(`Mail to ${to}: ${mail.subject}\n${mail.text}`);
   // `.test` is reserved (RFC 2606) and never receives mail.
@@ -26,6 +33,8 @@ async function send(env: Env, to: string, mail: Mail) {
 }
 
 const securityPage = (env: Env) => `${env.SITE_URL}/account/security`;
+
+const escapeHtml = (text: string) => text.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 
 const link = (url: string) => `<a href="${url}">${url}</a>`;
 
@@ -49,6 +58,22 @@ export function sendCode(env: Env, to: string, code: string, purpose: CodePurpos
     subject: `${code} is your BX ID code`,
     text: `${lead} ${code}.\n\nIt expires in 5 minutes. ${unasked}`,
     html: `<p>${lead}</p><p style="font-size:28px;font-weight:600;letter-spacing:4px">${code}</p><p>It expires in 5 minutes. ${unaskedHtml}</p>`,
+  });
+}
+
+export function sendNewDevice(env: Env, to: string, signIn: SignIn) {
+  const page = securityPage(env);
+  const facts = [
+    ['Device', signIn.device],
+    ['Place', signIn.place],
+    ['IP address', signIn.ipAddress],
+    ['Time', `${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`],
+  ].filter((fact): fact is [string, string] => !!fact[1]);
+  const advice = 'If it was not you, sign that device out and make sure nobody else can open your email:';
+  return send(env, to, {
+    subject: 'New sign-in to your BX ID',
+    text: `Someone signed in to your BX ID from a new device.\n\n${facts.map(([name, value]) => `${name}: ${value}`).join('\n')}\n\nIf it was you, there is nothing to do. ${advice} ${page}`,
+    html: `<p>Someone signed in to your BX ID from a new device.</p><p>${facts.map(([name, value]) => `${name}: <b>${escapeHtml(value)}</b>`).join('<br>')}</p><p>If it was you, there is nothing to do. ${advice} ${link(page)}</p>`,
   });
 }
 

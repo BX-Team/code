@@ -8,10 +8,19 @@ import { deviceAuthorization } from 'better-auth/plugins/device-authorization';
 import { emailOTP } from 'better-auth/plugins/email-otp';
 import { username } from 'better-auth/plugins/username';
 import { db } from './db';
-import { type Happened, origin, record, rememberApp, rememberDeviceRequest } from './events';
+import {
+  deviceName,
+  type Happened,
+  isNewDevice,
+  type Origin,
+  origin,
+  record,
+  rememberApp,
+  rememberDeviceRequest,
+} from './events';
 import { expectForget, forgetAccount } from './forget';
 import { freshFriendCode } from './friend-code';
-import { sendCode, sendEmailChanged } from './mail';
+import { sendCode, sendEmailChanged, sendNewDevice } from './mail';
 import { everyoneKnown, tellRemoved } from './play/hub';
 import { freshUsername } from './username';
 
@@ -38,6 +47,17 @@ function pictureSource(image: string | null | undefined): string | null {
   if (!image) return null;
   const host = URL.parse(image)?.hostname ?? '';
   return host.endsWith('discordapp.com') ? 'discord' : host.endsWith('githubusercontent.com') ? 'github' : 'other';
+}
+
+async function tellNewDevice(env: Env, userId: string, from: Origin) {
+  const user = await db(env).selectFrom('user').select('email').where('id', '=', userId).executeTakeFirst();
+  if (!user) return;
+  const land = from.country ? new Intl.DisplayNames(['en'], { type: 'region' }).of(from.country) : null;
+  await sendNewDevice(env, user.email, {
+    device: deviceName(from.userAgent),
+    place: [from.city, land].filter(Boolean).join(', ') || null,
+    ipAddress: from.ipAddress,
+  });
 }
 
 /** `request.cf`, when there is a request, places new sessions and events. */
@@ -192,13 +212,15 @@ export function createAuth(env: Env, ctx: ExecutionContext, request?: Request) {
           },
           after: async session => {
             const placed = session as typeof session & { city?: string | null; country?: string | null };
-            await record(env, session.userId, {
-              kind: 'signed-in',
-              ipAddress: session.ipAddress,
-              userAgent: session.userAgent,
-              city: placed.city,
-              country: placed.country,
-            });
+            const where: Origin = {
+              ipAddress: session.ipAddress ?? null,
+              userAgent: session.userAgent ?? null,
+              city: placed.city ?? null,
+              country: placed.country ?? null,
+            };
+            const isNew = !signedUp && (await isNewDevice(env, session.userId, where));
+            await record(env, session.userId, { kind: 'signed-in', ...where });
+            if (isNew) ctx.waitUntil(tellNewDevice(env, session.userId, where));
           },
         },
         delete: {

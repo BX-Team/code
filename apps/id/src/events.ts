@@ -1,3 +1,4 @@
+import { parseAgent } from '@bx-team/types/agent';
 import type { ActivityEvent } from '@bx-team/types/schema/bxid';
 import { batch } from '@bx-team/worker/db';
 import { limit } from '@bx-team/worker/flags';
@@ -56,6 +57,37 @@ export function origin(headers?: Headers | null, cf?: unknown): Origin {
     userAgent: headers?.get('user-agent') ?? null,
     ...place(cf),
   };
+}
+
+/** A device as mail names it; the site has its own, translated. */
+export function deviceName(userAgent: string | null): string {
+  const { kind, browser, os } = parseAgent(userAgent);
+  if (kind === 'riven') return 'Riven Launcher';
+  if (kind === 'cli') return 'Command line';
+  if (kind === 'unknown') return 'Unknown device';
+  return os ? `${browser ?? 'Browser'} on ${os}` : (browser ?? 'Browser');
+}
+
+/** Whether no logged sign-in came from the same program at the same IP or in the same city; asked before logging this one. */
+export async function isNewDevice(env: Stores, userId: string, from: Origin): Promise<boolean> {
+  try {
+    const earlier = await db(env as Env)
+      .selectFrom('activity')
+      .select(['ipAddress', 'userAgent', 'city', 'country'])
+      .where('userId', '=', userId)
+      .where('kind', '=', 'signed-in')
+      .execute();
+    const device = deviceName(from.userAgent);
+    return !earlier.some(
+      past =>
+        deviceName(past.userAgent) === device &&
+        (past.ipAddress === from.ipAddress ||
+          (from.city !== null && past.city === from.city && past.country === from.country)),
+    );
+  } catch (e) {
+    console.error('device not checked', e);
+    return false;
+  }
 }
 
 /** Notes the first sign-in of an app; later ones only show as sign-ins. */

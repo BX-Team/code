@@ -14,6 +14,8 @@ const ctx = {
   props: {},
 } as unknown as ExecutionContext;
 
+const FIREFOX = 'Mozilla/5.0 (X11; Linux x86_64; rv:150.0) Gecko/20100101 Firefox/150.0';
+
 afterEach(() => send.mockClear());
 
 async function mails() {
@@ -89,4 +91,22 @@ it('changes the email only with a code from each address, and tells the old one'
     .where('kind', '=', 'email')
     .execute();
   expect(logged).toEqual([{ detail: '{"to":"new@example.com"}' }]);
+});
+
+it('mails about a sign-in from a new device or city, not about a known one', async () => {
+  const email = 'traveller@example.com';
+  async function signIn(ip: string, city: string, userAgent = FIREFOX) {
+    const otp = await code(email, 'sign-in');
+    send.mockClear();
+    const headers = { 'User-Agent': userAgent, 'cf-connecting-ip': ip };
+    const response = await post('/sign-in/email-otp', { email, otp }, headers, { city, country: 'SE' });
+    expect(response.status).toBe(200);
+    return (await mails()).filter(m => m.subject === 'New sign-in to your BX ID');
+  }
+
+  expect(await signIn('203.0.113.1', 'Stockholm')).toEqual([]);
+  expect(await signIn('203.0.113.2', 'Stockholm', FIREFOX.replaceAll('150.0', '151.0'))).toEqual([]);
+  const [moved] = await signIn('203.0.113.3', 'Malmö');
+  expect(moved?.text).toContain('Device: Firefox on Linux\nPlace: Malmö, Sweden\nIP address: 203.0.113.3');
+  expect(await signIn('203.0.113.4', 'Stockholm', 'curl/8.0')).toHaveLength(1);
 });

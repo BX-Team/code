@@ -45,11 +45,6 @@ export const APPS: Record<string, { name: string; page: string }> = {
 /** Social sign-in providers by Better Auth's provider id. */
 export const PROVIDER_NAMES: Record<string, string> = { discord: 'Discord', github: 'GitHub' };
 
-/** Riven Launcher puts its name in the User-Agent of the sessions it holds. */
-export function fromRiven(userAgent?: string | null): boolean {
-  return /riven/i.test(userAgent ?? '');
-}
-
 /** A page of this BX ID's activity, newest first; pass the previous page's `next` for older events. */
 export async function fetchActivity(before?: string | null): Promise<ActivityPage> {
   const query = before ? `?before=${encodeURIComponent(before)}` : '';
