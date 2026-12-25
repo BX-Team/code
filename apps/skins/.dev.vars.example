@@ -1,3 +1,2 @@
 BASE_URL=http://localhost:8788
 TRUSTED_ORIGINS=http://localhost:3000
-MOJANG_PROXY_KEY=

@@ -86,6 +86,13 @@ describe('game session', () => {
     ).toBe(403);
   });
 
+  it('sends the game on to Mojang, query untouched, for a player who is not ours', async () => {
+    const query = '?username=Notch&serverId=-1f&ip=203.0.113.7';
+    const answer = await call(`/v1/skins/session/minecraft/hasJoined${query}`, { redirect: 'manual' });
+    expect(answer.status).toBe(302);
+    expect(answer.headers.get('location')).toBe(`https://sessionserver.mojang.com/session/minecraft/hasJoined${query}`);
+  });
+
   it('answers servers in the authlib-injector layout without asking Mojang again', async () => {
     const answer = await call('/v1/skins/sessionserver/session/minecraft/hasJoined?username=Notch&serverId=c');
     expect(answer.status).toBe(204);
@@ -97,5 +104,13 @@ describe('nicks', () => {
     const answer = await claim('Notch');
     expect(answer.status).toBe(409);
     expect(((await answer.json()) as { message: string }).message).toContain('Minecraft account');
+  });
+
+  it('asks the second mirror when the first fails, and never takes an outage for a free name', async () => {
+    expect((await claim('TakenDown')).status).toBe(409);
+    expect((await claim('FreeDown')).status).toBe(201);
+    const answer = await claim('AllDown');
+    expect(answer.status).toBe(503);
+    expect(await answer.json()).toMatchObject({ code: 'MOJANG_UNAVAILABLE' });
   });
 });

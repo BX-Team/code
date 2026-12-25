@@ -1,7 +1,7 @@
 import { GameTokenSchema, HasJoinedQuerySchema, JoinSchema, NickSchema } from '@bx-team/types/schema/skins';
 import { fromBase64, fromBase64Url, toBase64, toBase64Url } from '@bx-team/worker/base64';
 import { batch } from '@bx-team/worker/db';
-import { HttpError, notFound } from '@bx-team/worker/error';
+import { notFound } from '@bx-team/worker/error';
 import { valid } from '@bx-team/worker/http';
 import { clientNetwork, limited } from '@bx-team/worker/ratelimit';
 import { hmac, verifyHmac } from '@bx-team/worker/signature';
@@ -13,6 +13,7 @@ import type { ProfileTable } from './tables';
 
 /** Mojang's session server paths, which the Riven agent sends here; see the agent's `Hooks.url`. */
 const SESSION = '/v1/skins/session';
+const MOJANG_HAS_JOINED = 'https://sessionserver.mojang.com/session/minecraft/hasJoined';
 const TOKEN_DAYS = 7;
 /** A server asks `hasJoined` right after the player's `join`; older ones are of no use. */
 const JOIN_TTL_MS = 2 * 60 * 1000;
@@ -20,7 +21,7 @@ const RSA = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-1' } as const;
 
 type Row = Selectable<ProfileTable>;
 
-// Game servers call these without a sign-in, and `hasJoined` spends our share of Mojang's own limits.
+// Game servers call these without a sign-in.
 const perNetwork = limited<Bindings>(env => env.GAME_LIMIT, clientNetwork);
 app.use(`${SESSION}/*`, perNetwork);
 app.use('/v1/skins/sessionserver/*', perNetwork);
@@ -67,11 +68,11 @@ app.post(`${SESSION}/minecraft/join`, valid('json', JoinSchema), async c => {
   return c.body(null, 204);
 });
 
-/** A Riven player's join answers here; everyone else's goes on to Mojang, whose answer comes back untouched. */
+/** A Riven player's join answers here; for everyone else the game is sent on to Mojang, which 403s Workers. */
 app.get(`${SESSION}/minecraft/hasJoined`, valid('query', HasJoinedQuerySchema), async c => {
   const row = await joined(c);
   if (row) return c.json(await gameProfile(c.env, row, true));
-  return mojang(c, new URL(c.req.url).search);
+  return c.redirect(MOJANG_HAS_JOINED + new URL(c.req.url).search);
 });
 
 /** The same in authlib-injector's layout, for servers that ask Mojang first (DivineMC, Leaves): Riven's players only. */
@@ -108,18 +109,6 @@ async function joined(c: Ctx): Promise<Row | undefined> {
 function forbidden(c: Ctx) {
   // authlib reads Mojang's error shape, not ours.
   return c.json({ error: 'ForbiddenOperationException', errorMessage: 'Invalid token.' }, 403);
-}
-
-async function mojang(c: Ctx, search: string): Promise<Response> {
-  const url = new URL('/session/minecraft/hasJoined', c.env.MOJANG_PROXY_URL);
-  url.search = search;
-  const response = await fetch(url, { headers: { 'X-Proxy-Key': c.env.MOJANG_PROXY_KEY } }).catch(() => null);
-  if (!response || response.status >= 500 || response.status === 403 || response.status === 429)
-    throw new HttpError(503, 'Service Unavailable', 'Mojang cannot be reached');
-  return new Response(response.body, {
-    status: response.status,
-    headers: { 'Content-Type': response.headers.get('Content-Type') ?? 'application/json' },
-  });
 }
 
 /** The profile as Mojang's session server shapes it; `signed` adds the signature the game checks. */

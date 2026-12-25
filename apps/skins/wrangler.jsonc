@@ -11,12 +11,10 @@
   },
   "vars": {
     "BASE_URL": "https://api.bxteam.org",
-    "TRUSTED_ORIGINS": "https://bxteam.org",
-    "MOJANG_PROXY_URL": "https://mojang.bxteam.org",
-    "MOJANG_API_URL": "https://mojang.bxteam.org"
+    "TRUSTED_ORIGINS": "https://bxteam.org"
   },
   "secrets": {
-    "required": ["MOJANG_PROXY_KEY", "TEXTURES_SIGNING_KEY", "GAME_TOKEN_SECRET"]
+    "required": ["TEXTURES_SIGNING_KEY", "GAME_TOKEN_SECRET"]
   },
   // Counted in each Cloudflare location on its own: GAME by network, the other two by BX ID.
   "ratelimits": [

@@ -19,6 +19,7 @@ import type { Selectable } from 'kysely';
 import { z } from 'zod';
 import { app, type Bindings, type Ctx, db, signedIn } from './app';
 import { key, library, PATH, skin } from './library';
+import { mojangHas } from './mojang';
 import { offlineUuid } from './offline';
 import { isSkinSize, pngSize } from './png';
 import type { ProfileTable } from './tables';
@@ -50,7 +51,7 @@ const perAccount = limited<Bindings>(
   env => env.SKINS_LIMIT,
   c => c.get('userId'),
 );
-// Claiming asks Mojang about the name, taken or not.
+// Claiming asks Mojang's mirrors about the name, taken or not.
 const claims = limited<Bindings>(
   env => env.CLAIM_LIMIT,
   c => c.get('userId'),
@@ -99,7 +100,7 @@ app.post(`${PATH}/profiles`, claims, valid('json', ClaimNickSchema), async c => 
 
   if (row && row.userId === userId && !row.heldUntil) return c.json(profile(c.env, row));
   // Servers that let in both Mojang's players and ours tell them apart only by name.
-  if (await mojangHas(c.env, name)) throw conflict(`${name} is a Minecraft account's name`, 'NICK_MINECRAFT', { name });
+  if (await mojangHas(name)) throw conflict(`${name} is a Minecraft account's name`, 'NICK_MINECRAFT', { name });
   if (row && row.userId !== userId) {
     if (!row.heldUntil || new Date(row.heldUntil) > now) throw taken(name);
     await db(c.env)
@@ -269,14 +270,4 @@ function announce(
       ...place(c.req.raw.cf),
     }),
   );
-}
-
-/** Whether a Microsoft account has this name; Mojang unreachable is no answer, so the claim waits. */
-async function mojangHas(env: Env, name: string): Promise<boolean> {
-  const response = await fetch(new URL(`/users/profiles/minecraft/${encodeURIComponent(name)}`, env.MOJANG_API_URL), {
-    headers: { 'X-Proxy-Key': env.MOJANG_PROXY_KEY },
-  }).catch(() => null);
-  if (response?.status === 200) return true;
-  if (response?.status === 204 || response?.status === 404) return false;
-  throw unavailable('Cannot check the name with Mojang right now; try again later', 'MOJANG_UNAVAILABLE');
 }
